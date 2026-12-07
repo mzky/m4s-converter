@@ -25,14 +25,19 @@ func (c *Config) flag() {
 	flaggy.DefaultParser.ShowVersionWithVersionFlag = false
 	flaggy.SetName(color.CyanString("m4s-converter"))
 	flaggy.SetDescription(color.CyanString("BiliBili音视频合成工具."))
+
+	// 在注册 flag 前设置默认值，使帮助里显示真实默认值而非 Go 零值
+	c.Fontsize = 50
+	c.Timeout = 120
+
 	flaggy.Bool(&ver, "v", "version", "查看版本信息")
 	flaggy.Bool(&c.AssOFF, "a", "assoff", "关闭自动生成弹幕功能，默认不关闭")
 	flaggy.Bool(&c.Overlay, "o", "overlay", "合成文件时覆盖同名视频，默认不覆盖并重命名新文件")
 	flaggy.Bool(&c.Summarize, "u", "summarize", "将未合并的MP3和视频文件放入汇总目录，默认不汇总")
 	flaggy.String(&c.CachePath, "c", "cachepath", "自定义视频缓存路径，默认使用bilibili的默认缓存路径")
 	flaggy.String(&c.GPACPath, "g", "gpacpath", "自定义GPAC的mp4box文件路径,值为select时弹出选择对话框")
-	flaggy.Int(&c.Fontsize, "f", "fontsize", "弹幕字体大小，默认50")
-	flaggy.Int(&c.Timeout, "t", "timeout", "合成超时秒数，默认120")
+	flaggy.Int(&c.Fontsize, "f", "fontsize", "弹幕字体大小")
+	flaggy.Int(&c.Timeout, "t", "timeout", "合成超时秒数")
 	flaggy.ShowHelpOnUnexpectedEnable() // 解析到未预期参数时显示帮助
 	flaggy.Parse()
 	if ver {
