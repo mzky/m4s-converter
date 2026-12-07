@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/md5"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"m4s-converter/conver"
@@ -102,7 +103,7 @@ func (c *Config) Composition(videoFile, audioFile, outputFile string) error {
 			for scanner.Scan() {
 				line := scanner.Text()
 				if !strings.Contains(line, "Saving") {
-					fmt.Fprintln(w, line)
+					_, _ = fmt.Fprintln(w, line)
 				}
 			}
 		}()
@@ -115,7 +116,7 @@ func (c *Config) Composition(videoFile, audioFile, outputFile string) error {
 
 	// 等待命令执行完成
 	if err := cmd.Run(); err != nil {
-		if ctx.Err() == context.DeadlineExceeded {
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 			logrus.Errorf("合成超时(%ds): %s", int(timeout.Seconds()), outputFile)
 		} else {
 			logrus.Errorf("合成视频文件失败:%s err:%v", outputFile, err)
@@ -380,7 +381,7 @@ func (c *Config) calculateCombinedHash(videoPath string, audioPath string) strin
 			n, readErr := videoFile.Read(buffer)
 			if readErr != nil && readErr != io.EOF {
 				logrus.Errorf("读取视频文件失败: %v", readErr)
-				videoFile.Close()
+				_ = videoFile.Close()
 				return ""
 			}
 			if n == 0 {
@@ -389,7 +390,7 @@ func (c *Config) calculateCombinedHash(videoPath string, audioPath string) strin
 			// 只更新实际读取的数据
 			hash.Write(buffer[:n])
 		}
-		videoFile.Close()
+		_ = videoFile.Close()
 	} else {
 		logrus.Errorf("打开视频文件失败: %v", err)
 		return ""
@@ -404,7 +405,7 @@ func (c *Config) calculateCombinedHash(videoPath string, audioPath string) strin
 			n, readErr := audioFile.Read(buffer)
 			if readErr != nil && readErr != io.EOF {
 				logrus.Errorf("读取音频文件失败: %v", readErr)
-				audioFile.Close()
+				_ = audioFile.Close()
 				return ""
 			}
 			if n == 0 {
@@ -413,7 +414,7 @@ func (c *Config) calculateCombinedHash(videoPath string, audioPath string) strin
 			// 只更新实际读取的数据
 			hash.Write(buffer[:n])
 		}
-		audioFile.Close()
+		_ = audioFile.Close()
 	} else {
 		logrus.Errorf("打开音频文件失败: %v", err)
 		return ""
