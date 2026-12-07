@@ -32,6 +32,7 @@ func (c *Config) flag() {
 	flaggy.String(&c.CachePath, "c", "cachepath", "自定义视频缓存路径，默认使用bilibili的默认缓存路径")
 	flaggy.String(&c.GPACPath, "g", "gpacpath", "自定义GPAC的mp4box文件路径,值为select时弹出选择对话框")
 	flaggy.Int(&c.Fontsize, "f", "fontsize", "弹幕字体大小，默认50")
+	flaggy.Int(&c.Timeout, "t", "timeout", "合成超时秒数，默认120")
 	flaggy.ShowHelpOnUnexpectedEnable() // 解析到未预期参数时显示帮助
 	flaggy.Parse()
 	if ver {
@@ -63,13 +64,11 @@ func (c *Config) flag() {
 		conver.DefaultSetting.Fontsize = c.Fontsize
 		logrus.Infof("弹幕字体大小已设置为: %d", c.Fontsize)
 	}
+	if c.Timeout > 0 {
+		logrus.Infof("合成超时已设置为: %d秒", c.Timeout)
+	}
 }
 func (c *Config) InitConfig() {
-	go c.PanicHandler()
-
-	// 首先解析命令行参数
-	c.flag()
-
 	// 显示免责声明
 	fmt.Println("=====================================================")
 	fmt.Println("           使用本程序需遵守以下使用条款")
@@ -82,6 +81,11 @@ func (c *Config) InitConfig() {
 	// 等待用户输入任意键
 	_, _ = fmt.Scanln()
 	logrus.Info("用户同意使用，程序继续执行")
+
+	go c.PanicHandler()
+
+	// 解析命令行参数
+	c.flag()
 
 	diffVersion()
 }

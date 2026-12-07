@@ -24,12 +24,14 @@ func (c *Config) Synthesis() {
 		MessageBox(fmt.Sprintf("查找并转换 m4s 文件异常：%v", err))
 		c.wait()
 	}
+	logrus.Println("m4s 文件转换完成，开始扫描缓存目录...")
 
 	dirs, err := GetCacheDir(c.CachePath) // 缓存根目录模式
 	if err != nil {
 		MessageBox(fmt.Sprintf("找不到 BiliBili 的缓存目录：%v", err))
 		c.wait()
 	}
+	logrus.Infof("扫描到 %d 个子目录", len(dirs))
 
 	if dirs == nil {
 		// 判断非缓存根目录时，验证是否为子目录
@@ -43,12 +45,13 @@ func (c *Config) Synthesis() {
 	c.OutputDir = filepath.Join(c.CachePath, "output")
 	var outputFiles []string
 	var skipFilePaths []string
-	for _, v := range dirs {
+	for idx, v := range dirs {
 		// 检查是否应该退出
 		if c.ShouldExit() {
 			logrus.Info("正在退出程序...")
 			break
 		}
+		logrus.Infof("[%d/%d] 处理目录: %s", idx+1, len(dirs), v)
 		video, audio, e := c.GetAudioAndVideo(v)
 		if e != nil {
 			logrus.Warn("跳过非视频缓存目录:", v, e)
@@ -151,6 +154,7 @@ func (c *Config) Synthesis() {
 		}
 
 		// 执行合成
+		logrus.Infof("开始合成: %s (video=%s, audio=%s)", filepath.Base(outputFile), filepath.Base(video), filepath.Base(audio))
 		if er := c.Composition(video, audio, outputFile); er != nil {
 			logrus.Errorf("%s 合成失败", filepath.Base(outputFile))
 			continue

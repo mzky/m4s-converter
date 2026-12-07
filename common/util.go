@@ -3,6 +3,7 @@ package common
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"crypto/md5"
 	"encoding/hex"
 	"fmt"
@@ -13,6 +14,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 
 	utils "github.com/mzky/utils/common"
 	"github.com/ncruces/zenity"
@@ -29,6 +31,7 @@ type Config struct {
 	GPACPath   string
 	Summarize  bool
 	Fontsize   int
+	Timeout    int
 	video      string
 	audio      string
 	ItemId     string
@@ -57,17 +60,14 @@ func (c *Config) ShouldExit() bool {
 	return c.ExitFlag
 }
 func (c *Config) Composition(videoFile, audioFile, outputFile string) error {
-	var cmd *exec.Cmd
 	// 构建MP4Box命令行参数
 	var args []string
 	// 添加覆盖参数
 	if c.Overlay {
 		args = append(args, "-force")
 	}
-
 	// 添加字符集参数，指定使用UTF-8编码
 	args = append(args, "-charset", "utf8")
-
 	// 添加元数据标签
 	tags := fmt.Sprintf("title=%s:artist=%s:album=%s", c.GroupId, c.Uid, c.ItemId)
 	args = append(args, "-tags", tags)
@@ -77,20 +77,49 @@ func (c *Config) Composition(videoFile, audioFile, outputFile string) error {
 		"-add", videoFile+"#video",
 		"-add", audioFile+"#audio",
 		"-new", outputFile)
-	cmd = exec.Command(c.GPACPath, args...)
-
-	var stdout bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stdout
 
 	if c.AssPath != "" {
 		assFile := strings.ReplaceAll(outputFile, conver.Mp4Suffix, conver.AssSuffix)
 		_ = c.copyFile(c.AssPath, assFile)
 	}
 
+	// 设置命令超时防止 MP4Box 卡死
+	timeout := time.Duration(c.Timeout) * time.Second
+	if c.Timeout <= 0 {
+		timeout = 120 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, c.GPACPath, args...)
+	//logrus.Infof("MP4Box 命令: %s %s (超时:%ds)", c.GPACPath, strings.Join(args, " "), int(timeout.Seconds()))
+
+	// 按行过滤掉包含"Saving"的进度行，stdout 和 stderr 都需要过滤
+	filterWriter := func(w io.Writer) (*io.PipeReader, *io.PipeWriter) {
+		pr, pw := io.Pipe()
+		go func() {
+			scanner := bufio.NewScanner(pr)
+			for scanner.Scan() {
+				line := scanner.Text()
+				if !strings.Contains(line, "Saving") {
+					fmt.Fprintln(w, line)
+				}
+			}
+		}()
+		return pr, pw
+	}
+	_, stdoutPw := filterWriter(os.Stdout)
+	_, stderrPw := filterWriter(os.Stderr)
+	cmd.Stdout = stdoutPw
+	cmd.Stderr = stderrPw
+
 	// 等待命令执行完成
 	if err := cmd.Run(); err != nil {
-		logrus.Errorf("合成视频文件失败:%s\n%s", outputFile, stdout.String())
+		if ctx.Err() == context.DeadlineExceeded {
+			logrus.Errorf("合成超时(%ds): %s", int(timeout.Seconds()), outputFile)
+		} else {
+			logrus.Errorf("合成视频文件失败:%s err:%v", outputFile, err)
+		}
 		return err
 	}
 
@@ -228,8 +257,10 @@ func (c *Config) copyFile(src, dst string) error {
 		return err
 	}
 
-	// 检查前 9 个字节是否为 '0'
-	if string(data) != "000000000" {
+	// 检查前 9 个字节是否为 '0'，如果是则跳过前缀填充
+	if string(data) == "000000000" {
+		logrus.Infof("检测到前缀填充，移除填充字节: %s", filepath.Base(src))
+	} else {
 		// 如果前 9 个字节不为 '0'，写入这些字节
 		if _, err := dstFile.Write(data); err != nil {
 			logrus.Errorf("写入文件头失败: %v", err)

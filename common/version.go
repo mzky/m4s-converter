@@ -1,7 +1,7 @@
 package common
 
 var (
-	version   = "1.5.7"
-	sourceVer = "db6bf11 2026-03-03 07:45:13 +0800"
-	buildTime = "2026-03-03 08:05:52 by go1.23.1 linux/amd64"
+	version   = "1.5.8"
+	sourceVer = "5835ac4 2026-12-07 07:41:05 +0000"
+	buildTime = "2026-12-07 08:40:50 by go1.27.4 linux/amd64"
 )
