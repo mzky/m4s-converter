@@ -31,6 +31,8 @@ bilibili下架了很多视频，之前收藏和缓存的视频均无法播放
     -u --summarize    将未合并的MP3和视频文件放入汇总目录，默认不汇总
     -c --cachepath    自定义视频缓存路径，默认使用bilibili的默认缓存路径
     -g --gpacpath     自定义GPAC的mp4box文件路径,值为select时弹出选择对话框
+    -f --fontsize     弹幕字体大小 (default: 50)
+    -t --timeout      合成超时秒数 (default: 120)
 ```
 
 
@@ -81,6 +83,3 @@ C:\Users\mzky\Videos\bilibili\output\【4K8K-世界各地的美景】\中国-美
 ## ⚠️ **法律声明**  
 使用本工具即表示您同意[免责声明](免责声明.md)。  
 仅允许转换您本人在视频下架前通过官方客户端合法缓存的内容，且转换结果**严格限于个人备份**，禁止传播与商用。
-
-
-
