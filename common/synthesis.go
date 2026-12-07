@@ -51,7 +51,7 @@ func (c *Config) Synthesis() {
 		}
 		video, audio, e := c.GetAudioAndVideo(v)
 		if e != nil {
-			logrus.Error("找不到已修复的音频和视频文件:", e)
+			logrus.Warn("跳过非视频缓存目录:", v, e)
 			continue
 		}
 		info := filepath.Join(v, conver.VideoInfoJson)

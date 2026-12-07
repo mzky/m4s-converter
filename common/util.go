@@ -28,6 +28,7 @@ type Config struct {
 	OutputDir  string
 	GPACPath   string
 	Summarize  bool
+	Fontsize   int
 	video      string
 	audio      string
 	ItemId     string
@@ -587,9 +588,10 @@ func (c *Config) isIdenticalFileExists(dirPath string, videoPath string, audioPa
 		metadata, err := c.getMp4Metadata(filePath)
 		if err == nil {
 			if metadata["title"] == c.GroupId && metadata["artist"] == c.Uid && metadata["album"] == c.ItemId {
-				// 如果提供了part，还需要检查文件名中是否包含part
+				// 如果提供了part，精确匹配文件名去掉.mp4后缀后等于part
 				if part != "" {
-					if strings.Contains(file.Name(), part) {
+					baseName := strings.TrimSuffix(file.Name(), conver.Mp4Suffix)
+					if baseName == part {
 						logrus.Info("发现相同元数据和part的文件: ", filePath)
 						return true, filePath
 					}

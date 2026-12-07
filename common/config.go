@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"m4s-converter/conver"
 	"m4s-converter/internal"
 	"net/http"
 	"os"
@@ -30,6 +31,7 @@ func (c *Config) flag() {
 	flaggy.Bool(&c.Summarize, "u", "summarize", "将未合并的MP3和视频文件放入汇总目录，默认不汇总")
 	flaggy.String(&c.CachePath, "c", "cachepath", "自定义视频缓存路径，默认使用bilibili的默认缓存路径")
 	flaggy.String(&c.GPACPath, "g", "gpacpath", "自定义GPAC的mp4box文件路径,值为select时弹出选择对话框")
+	flaggy.Int(&c.Fontsize, "f", "fontsize", "弹幕字体大小，默认50")
 	flaggy.ShowHelpOnUnexpectedEnable() // 解析到未预期参数时显示帮助
 	flaggy.Parse()
 	if ver {
@@ -57,6 +59,10 @@ func (c *Config) flag() {
 		}
 	}
 	c.GetCachePath()
+	if c.Fontsize > 0 {
+		conver.DefaultSetting.Fontsize = c.Fontsize
+		logrus.Infof("弹幕字体大小已设置为: %d", c.Fontsize)
+	}
 }
 func (c *Config) InitConfig() {
 	go c.PanicHandler()

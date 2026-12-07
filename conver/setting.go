@@ -9,7 +9,7 @@ import (
 
 // DefaultSetting 默认设置
 var DefaultSetting = Setting{
-	Fontsize:     26,
+	Fontsize:     50,
 	FontName:     "黑体",
 	Alpha:        0.3,
 	OutlineColor: color{RGB: "0x49516A", Alpha: 0.1},
