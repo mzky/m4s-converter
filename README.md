@@ -1,3 +1,5 @@
+> 本项目基于原作者 [mzky/m4s-converter](https://github.com/mzky/m4s-converter) 开发，只是为了方便使用增加了图形界面（UI），由 Codex 完成。
+
 ## 为什么开发此程序？
 bilibili下架了很多视频，之前收藏和缓存的视频均无法播放
 
@@ -6,6 +8,12 @@ bilibili下架了很多视频，之前收藏和缓存的视频均无法播放
 - 收藏的视频建议缓存起来，使用本程序将缓存的音视频m4s文件合并成mp4，方便再次播放。
 
 - 本工具使用GPAC的MP4Box进行音视频合成(v1.5.0之前版本支持FFMpeg)，能够确保合成后的视频质量和同步性。
+
+### Windows 图形界面
+
+- 图形界面源码与构建说明：[gui/README.md](gui/README.md)
+- 构建后在 `gui\dist\M4SConverter.exe`，或从 GitHub Actions 的 `M4SConverter-GUI` 产物下载。
+- GUI 版保留原命令行程序，二者可以同时使用。
 
 
 ### 下载后双击执行或通过命令行执行，需要可执行权限

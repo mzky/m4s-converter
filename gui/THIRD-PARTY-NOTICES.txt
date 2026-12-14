@@ -1,0 +1,51 @@
+THIRD-PARTY NOTICES
+===================
+
+1. m4s-converter
+----------------
+This GUI is a Windows front-end compatible with the conversion rules of:
+  https://github.com/mzky/m4s-converter
+
+MIT License
+
+Copyright (c) mzky
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2. GPAC / MP4Box
+----------------
+MP4Box is part of GPAC, licensed under the GNU Lesser General Public License
+version 2.1 (LGPL-2.1):
+  https://gpac.io
+  https://github.com/gpac/gpac
+  https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+
+MP4Box.exe is embedded in this GUI executable as a compressed resource.
+It is extracted to %LOCALAPPDATA%\M4SConverter\tools\ on first use. The
+extracted file is verified against the SHA-256 hash compiled into the program.
+If the embedded copy is unavailable, the program may also use a copy supplied
+by the user or download one from the m4s-converter project repository
+(https://github.com/mzky/m4s-converter) after SHA-256 verification.
+
+MP4Box is invoked as a separate process; it is not linked into this program.
+
+3. Microsoft .NET Framework 4.8
+-------------------------------
+This program targets the Microsoft .NET Framework 4.8, which is a system
+component of supported Windows versions. Microsoft's terms apply.

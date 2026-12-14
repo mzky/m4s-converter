@@ -1,0 +1,34 @@
+name: Windows GUI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "gui/**"
+      - ".github/workflows/gui.yml"
+  pull_request:
+    paths:
+      - "gui/**"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build GUI
+        run: dotnet build gui/M4SConverter.csproj -c Release
+
+      - name: Upload GUI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: M4SConverter-GUI
+          path: |
+            gui/bin/Release/net48/M4SConverter.exe
+            gui/bin/Release/net48/M4SConverter.exe.config
+            gui/README.md
